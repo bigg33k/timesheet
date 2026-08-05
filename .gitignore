@@ -1,0 +1,9 @@
+node_modules
+client/node_modules
+client/dist
+server/timesheet.db
+server/timesheet.db-shm
+server/timesheet.db-wal
+*.log
+.env
+.env.*
