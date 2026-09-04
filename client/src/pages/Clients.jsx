@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 
-const EMPTY = { name: '', email: '', address: '', default_rate: '' };
+const EMPTY = { name: '', email: '', address: '', default_rate: '', terms: '' };
 
 function ClientRow({ client, onSave, onDelete }) {
   const [editing, setEditing] = useState(false);
@@ -19,6 +19,7 @@ function ClientRow({ client, onSave, onDelete }) {
         <td className="px-3 py-2"><input className="input" value={form.email || ''} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="email@example.com" /></td>
         <td className="px-3 py-2"><input className="input" value={form.address || ''} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder="Address" /></td>
         <td className="px-3 py-2"><input className="input text-right" type="number" min="0" step="0.01" value={form.default_rate ?? ''} onChange={e => setForm(f => ({ ...f, default_rate: e.target.value }))} placeholder="0.00" /></td>
+        <td className="px-3 py-2"><input className="input" value={form.terms || ''} onChange={e => setForm(f => ({ ...f, terms: e.target.value }))} placeholder="Net 30" /></td>
         <td className="px-3 py-2 flex gap-2">
           <button className="btn-primary" onClick={save}>Save</button>
           <button className="btn-secondary" onClick={() => { setForm(client); setEditing(false); }}>Cancel</button>
@@ -33,6 +34,7 @@ function ClientRow({ client, onSave, onDelete }) {
       <td className="px-3 py-2 text-gray-600">{client.email || '—'}</td>
       <td className="px-3 py-2 text-gray-600 text-sm">{client.address || '—'}</td>
       <td className="px-3 py-2 text-right">${Number(client.default_rate).toFixed(2)}/hr</td>
+      <td className="px-3 py-2 text-gray-600 text-sm">{client.terms || '—'}</td>
       <td className="px-3 py-2 flex gap-2">
         <button className="btn-secondary" onClick={() => setEditing(true)}>Edit</button>
         <button className="btn-danger" onClick={() => onDelete(client.id)}>Delete</button>
@@ -88,6 +90,7 @@ export default function Clients() {
               <th className="px-3 py-2 text-left text-gray-600">Email</th>
               <th className="px-3 py-2 text-left text-gray-600">Address</th>
               <th className="px-3 py-2 text-right text-gray-600">Rate</th>
+              <th className="px-3 py-2 text-left text-gray-600">Terms</th>
               <th className="px-3 py-2"></th>
             </tr>
           </thead>
@@ -98,6 +101,7 @@ export default function Clients() {
                 <td className="px-3 py-2"><input className="input" value={newClient.email} onChange={e => setNewClient(f => ({ ...f, email: e.target.value }))} placeholder="email@example.com" /></td>
                 <td className="px-3 py-2"><input className="input" value={newClient.address} onChange={e => setNewClient(f => ({ ...f, address: e.target.value }))} placeholder="Address" /></td>
                 <td className="px-3 py-2"><input className="input text-right" type="number" min="0" step="0.01" value={newClient.default_rate} onChange={e => setNewClient(f => ({ ...f, default_rate: e.target.value }))} placeholder="0.00" /></td>
+                <td className="px-3 py-2"><input className="input" value={newClient.terms} onChange={e => setNewClient(f => ({ ...f, terms: e.target.value }))} placeholder="Net 30" /></td>
                 <td className="px-3 py-2 flex gap-2">
                   <button className="btn-primary" onClick={handleAdd}>Add</button>
                   <button className="btn-secondary" onClick={() => { setAdding(false); setError(''); }}>Cancel</button>
@@ -108,7 +112,7 @@ export default function Clients() {
               <ClientRow key={c.id} client={c} onSave={handleSave} onDelete={handleDelete} />
             ))}
             {!adding && clients.length === 0 && (
-              <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-400">No clients yet</td></tr>
+              <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">No clients yet</td></tr>
             )}
           </tbody>
         </table>

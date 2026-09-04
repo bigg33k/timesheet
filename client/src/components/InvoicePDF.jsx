@@ -60,6 +60,7 @@ function InvoiceDocument({ invoice }) {
             <Text style={styles.invoiceMeta}>Invoice #: {invoice.invoice_number}</Text>
             <Text style={styles.invoiceMeta}>Date: {invoice.issue_date}</Text>
             {invoice.due_date && <Text style={styles.invoiceMeta}>Due: {invoice.due_date}</Text>}
+            {invoice.terms && <Text style={styles.invoiceMeta}>Terms: {invoice.terms}</Text>}
             <Text style={{ ...styles.invoiceMeta, marginTop: 4, fontFamily: 'Helvetica-Bold', color: invoice.status === 'paid' ? '#16a34a' : '#d97706' }}>
               {invoice.status.toUpperCase()}
             </Text>

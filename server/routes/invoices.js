@@ -56,17 +56,23 @@ router.get('/:id', (req, res) => {
 });
 
 router.post('/', (req, res) => {
-  const { client_id, invoice_number, issue_date, due_date, notes, entry_ids } = req.body;
+  const { client_id, invoice_number, issue_date, due_date, notes, terms, entry_ids } = req.body;
   if (!invoice_number || !issue_date) {
     return res.status(400).json({ error: 'invoice_number and issue_date are required' });
+  }
+
+  let resolvedTerms = terms || null;
+  if (!resolvedTerms && client_id) {
+    const client = db.prepare('SELECT terms FROM clients WHERE id = ?').get(client_id);
+    resolvedTerms = (client && client.terms) || null;
   }
 
   let id;
   try {
     db.exec('BEGIN');
     const result = db.prepare(
-      'INSERT INTO invoices (client_id, invoice_number, issue_date, due_date, notes) VALUES (?,?,?,?,?)'
-    ).run(client_id || null, invoice_number, issue_date, due_date || null, notes || null);
+      'INSERT INTO invoices (client_id, invoice_number, issue_date, due_date, notes, terms) VALUES (?,?,?,?,?,?)'
+    ).run(client_id || null, invoice_number, issue_date, due_date || null, notes || null, resolvedTerms);
     id = result.lastInsertRowid;
 
     if (entry_ids && entry_ids.length > 0) {
@@ -88,7 +94,7 @@ router.post('/', (req, res) => {
 });
 
 router.put('/:id', (req, res) => {
-  const { invoice_number, issue_date, due_date, notes, entry_ids } = req.body;
+  const { invoice_number, issue_date, due_date, notes, terms, entry_ids } = req.body;
   if (!invoice_number || !issue_date) {
     return res.status(400).json({ error: 'invoice_number and issue_date are required' });
   }
@@ -96,8 +102,8 @@ router.put('/:id', (req, res) => {
   try {
     db.exec('BEGIN');
     const info = db.prepare(
-      'UPDATE invoices SET invoice_number=?, issue_date=?, due_date=?, notes=? WHERE id=?'
-    ).run(invoice_number, issue_date, due_date || null, notes || null, req.params.id);
+      'UPDATE invoices SET invoice_number=?, issue_date=?, due_date=?, notes=?, terms=? WHERE id=?'
+    ).run(invoice_number, issue_date, due_date || null, notes || null, terms || null, req.params.id);
     if (info.changes === 0) { db.exec('ROLLBACK'); return res.status(404).json({ error: 'Not found' }); }
 
     db.prepare('UPDATE time_entries SET invoice_id = NULL WHERE invoice_id = ?').run(req.params.id);

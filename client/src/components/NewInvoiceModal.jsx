@@ -9,14 +9,19 @@ function fmt(n) {
 
 export default function NewInvoiceModal({ clients, onClose, onCreated, defaultClientId = '' }) {
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState({
-    client_ids: defaultClientId ? [String(defaultClientId)] : [],
-    from: '',
-    to: today(),
-    issue_date: today(),
-    due_date: '',
-    notes: '',
+  const [form, setForm] = useState(() => {
+    const client = defaultClientId ? clients.find(c => String(c.id) === String(defaultClientId)) : null;
+    return {
+      client_ids: defaultClientId ? [String(defaultClientId)] : [],
+      from: '',
+      to: today(),
+      issue_date: today(),
+      due_date: '',
+      notes: '',
+      terms: client ? (client.terms || '') : '',
+    };
   });
+  const [termsEdited, setTermsEdited] = useState(false);
   const [availableEntries, setAvailableEntries] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [invoiceNumber, setInvoiceNumber] = useState('');
@@ -25,12 +30,22 @@ export default function NewInvoiceModal({ clients, onClose, onCreated, defaultCl
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
 
+  const setTerms = (e) => {
+    setTermsEdited(true);
+    setForm(f => ({ ...f, terms: e.target.value }));
+  };
+
   const toggleClient = (id) => {
     setForm(f => {
       const ids = f.client_ids.includes(id)
         ? f.client_ids.filter(x => x !== id)
         : [...f.client_ids, id];
-      return { ...f, client_ids: ids };
+      let terms = f.terms;
+      if (!termsEdited) {
+        const soloClient = ids.length === 1 ? clients.find(c => String(c.id) === ids[0]) : null;
+        terms = soloClient ? (soloClient.terms || '') : '';
+      }
+      return { ...f, client_ids: ids, terms };
     });
   };
 
@@ -96,6 +111,7 @@ export default function NewInvoiceModal({ clients, onClose, onCreated, defaultCl
         issue_date: form.issue_date,
         due_date: form.due_date || null,
         notes: form.notes || null,
+        terms: form.terms || null,
         entry_ids: [...selectedIds],
       });
       onCreated(invoice);
@@ -165,10 +181,14 @@ export default function NewInvoiceModal({ clients, onClose, onCreated, defaultCl
                   <label className="block text-xs text-gray-500 mb-1">Due Date</label>
                   <input type="date" className="input" value={form.due_date} onChange={set('due_date')} />
                 </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Terms</label>
+                  <input className="input" value={form.terms} onChange={setTerms} placeholder="Net 30" />
+                </div>
               </div>
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Notes</label>
-                <textarea className="input" rows={3} value={form.notes} onChange={set('notes')} placeholder="Payment terms, bank details, etc." />
+                <textarea className="input" rows={3} value={form.notes} onChange={set('notes')} placeholder="Bank details, etc." />
               </div>
             </>
           )}
@@ -188,10 +208,14 @@ export default function NewInvoiceModal({ clients, onClose, onCreated, defaultCl
                   <label className="block text-xs text-gray-500 mb-1">Due Date</label>
                   <input type="date" className="input" value={form.due_date} onChange={set('due_date')} />
                 </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Terms</label>
+                  <input className="input" value={form.terms} onChange={setTerms} placeholder="Net 30" />
+                </div>
               </div>
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Notes</label>
-                <textarea className="input" rows={2} value={form.notes} onChange={set('notes')} placeholder="Payment terms, bank details, etc." />
+                <textarea className="input" rows={2} value={form.notes} onChange={set('notes')} placeholder="Bank details, etc." />
               </div>
               {availableEntries.length === 0 ? (
                 <p className="text-gray-400 text-sm py-4">No uninvoiced entries found for these filters.</p>

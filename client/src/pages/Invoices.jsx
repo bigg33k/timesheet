@@ -43,6 +43,7 @@ function InvoiceDetailModal({ invoice, onClose, onStatusChange, onDelete }) {
             <div><span className="text-gray-500">Client:</span> <span className="font-medium">{invoice.client_name || '—'}</span></div>
             <div><span className="text-gray-500">Issue Date:</span> {invoice.issue_date}</div>
             <div><span className="text-gray-500">Due Date:</span> {invoice.due_date || '—'}</div>
+            <div><span className="text-gray-500">Terms:</span> {invoice.terms || '—'}</div>
             {invoice.paid_date && <div><span className="text-gray-500">Paid:</span> {invoice.paid_date}</div>}
           </div>
 

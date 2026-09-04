@@ -13,6 +13,7 @@ db.exec(`
     email TEXT,
     address TEXT,
     default_rate REAL DEFAULT 0,
+    terms TEXT,
     created_at TEXT DEFAULT (datetime('now'))
   );
 
@@ -25,6 +26,7 @@ db.exec(`
     status TEXT DEFAULT 'draft',
     paid_date TEXT,
     notes TEXT,
+    terms TEXT,
     created_at TEXT DEFAULT (datetime('now'))
   );
 
@@ -40,5 +42,15 @@ db.exec(`
     created_at TEXT DEFAULT (datetime('now'))
   );
 `);
+
+function ensureColumn(table, column, type) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+}
+
+ensureColumn('clients', 'terms', 'TEXT');
+ensureColumn('invoices', 'terms', 'TEXT');
 
 module.exports = db;
