@@ -40,6 +40,9 @@ export const api = {
     request(`/api/invoices/${id}/status`, { method: 'PATCH', body: { status, paid_date } }),
   deleteInvoice: (id) => request(`/api/invoices/${id}`, { method: 'DELETE' }),
 
+  // Backup
+  restoreBackup: (backup) => request('/api/backup/restore', { method: 'POST', body: backup }),
+
   // Stats
   getStats: () => request('/api/stats'),
 };

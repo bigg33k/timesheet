@@ -1,7 +1,8 @@
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 
-const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'timesheet.db'));
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'timesheet.db');
+const db = new DatabaseSync(dbPath);
 
 db.exec('PRAGMA journal_mode = WAL');
 db.exec('PRAGMA foreign_keys = ON');
@@ -52,5 +53,8 @@ function ensureColumn(table, column, type) {
 
 ensureColumn('clients', 'terms', 'TEXT');
 ensureColumn('invoices', 'terms', 'TEXT');
+
+// Where safety copies and scheduled backups are written.
+db.backupDir = process.env.BACKUP_DIR || path.join(path.dirname(dbPath), 'backups');
 
 module.exports = db;

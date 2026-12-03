@@ -7,6 +7,8 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
+// Mounted before the global JSON parser: restore uploads need a larger body limit.
+app.use('/api/backup', require('./routes/backup'));
 app.use(express.json());
 
 app.use('/api/clients', require('./routes/clients'));

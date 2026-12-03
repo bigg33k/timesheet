@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard';
 import TimeEntries from './pages/TimeEntries';
 import Clients from './pages/Clients';
 import Invoices from './pages/Invoices';
+import Backup from './pages/Backup';
 
 function Nav() {
   const link = 'px-4 py-2 text-sm font-medium rounded transition-colors';
@@ -16,6 +17,7 @@ function Nav() {
       <NavLink to="/time-entries" className={({ isActive }) => `${link} ${isActive ? active : inactive}`}>Time Entries</NavLink>
       <NavLink to="/invoices" className={({ isActive }) => `${link} ${isActive ? active : inactive}`}>Invoices</NavLink>
       <NavLink to="/clients" className={({ isActive }) => `${link} ${isActive ? active : inactive}`}>Clients</NavLink>
+      <NavLink to="/backup" className={({ isActive }) => `${link} ${isActive ? active : inactive}`}>Backup</NavLink>
     </nav>
   );
 }
@@ -31,6 +33,7 @@ export default function App() {
             <Route path="/time-entries" element={<TimeEntries />} />
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/clients" element={<Clients />} />
+            <Route path="/backup" element={<Backup />} />
           </Routes>
         </main>
       </div>
